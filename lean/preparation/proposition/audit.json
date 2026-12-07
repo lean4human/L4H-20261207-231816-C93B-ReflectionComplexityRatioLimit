@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The paper indexes words and sequences from 1 by convention. Sending paper position i+1 to Lean position i preserves all contiguous factors. An empty alphabet admits no such x because x 0 would be a letter.",
+      "clause": "finite-alphabet-infinite-sequence",
+      "conclusion": "The domain is exactly the domain of the sequence in the source conjecture, with a separate real candidate L for each convergence assertion.",
+      "definitions": "A : Type with Fintype A models a finite set of letters. Its sequence type is ℕ → A. Any finite alphabet can be relabeled in this universe, preserving factors and their reversal classes.",
+      "dependencies": "This binder uses Mathlib's Fintype and real numbers and applies no theorem about a narrower family of sequences.",
+      "hypotheses": "Section 2 says “An alphabet is a finite set of elements called letters.” No recurrence, periodicity, or reversal-closure predicate occurs in the binder.",
+      "nonvacuity": "Bool supplies a finite alphabet and constant words over it have a real ratio limit of 1.",
+      "quantifiers": "For every finite alphabet and every one-sided infinite word over it, and for every candidate real limit.",
+      "scope_and_credit": "ArXiv:2406.09302v4 §§1–3 supply the domain. Corollary 26 gives a special case with additional restrictions absent from Conjecture 29.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "There is no last starting position in an infinite sequence. Fin 0 → A has a unique value and the factor at i = 0 witnesses its occurrence.",
+      "clause": "occurring-contiguous-factors",
+      "conclusion": "The proved mem_factors equivalence gives both directions of membership, so the set contains precisely the distinct words occurring in the sequence.",
+      "definitions": "Section 2 says “A factor of a word or a sequence is one of its (finite and contiguous) subblocks.” The function k ↦ x (i + k) takes consecutive letters, and the finite set filters by occurrence.",
+      "dependencies": "Finite function enumeration, classical decidability of the occurrence predicate and Finset membership implement the construction.",
+      "hypotheses": "Finiteness of A yields finitely many candidate words of length n. The occurrence test permits repeated occurrences and is independent of their count.",
+      "nonvacuity": "The candidate space is inhabited by the length-n prefix for every x; filtering therefore retains at least this word.",
+      "quantifiers": "For each natural length n, occurrence is existential over every natural start i and the letters run over Fin n.",
+      "scope_and_credit": "The contiguous occurrence convention comes from §§1–2 and includes all starts and all nonnegative lengths.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Section 1 specifies ρₓ(0)=1. The set of occurring zero-length words is the singleton empty word and contributes one to the count.",
+      "clause": "factor-cardinality-and-positivity",
+      "conclusion": "The natural cardinality and its real cast are both positive, so the subsequent quotient is defined as ordinary real division at each input.",
+      "definitions": "Section 1 describes ρₓ as the map sending n ≥ 0 to “the number of distinct factors of x of length n.” Lean takes the Finset cardinality.",
+      "dependencies": "Only Finset cardinality and the natural-to-real cast are used here, together with the local occurrence lemma.",
+      "hypotheses": "The prefix at start 0 exists from the domain ℕ → A. Positivity is derived by a membership witness and transported to ℝ by exact_mod_cast.",
+      "nonvacuity": "Finset.card_pos is discharged with an explicit factor witness, independent of convergence or periodicity.",
+      "quantifiers": "Both positivity lemmas apply to every sequence over any finite alphabet at every natural length.",
+      "scope_and_credit": "This formalizes the factor complexity and empty-word convention of §1. Denominator positivity adds no hypothesis.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A palindrome, including the empty word, is fixed. An occurring nonpalindrome with absent reverse is a singleton class in the restriction.",
+      "clause": "reversal-equivalence",
+      "conclusion": "Reflexivity follows by equality, symmetry uses involutivity on the reversal branch, and transitivity treats the four combinations of equality and reversal.",
+      "definitions": "Definition 1 states “Two finite words u and v are reflectively equivalent if v = u or v = uᴿ.” Fin.rev represents i ↦ n−1−i on zero-based finite positions.",
+      "dependencies": "The local reverseReverse proof uses Fin.rev's involution. Restricting the equivalence needs only the subtype of occurring factors.",
+      "hypotheses": "Only the representatives must occur. The ambient factor language may have words whose reversal fails to occur.",
+      "nonvacuity": "Length-one words are fixed, while at length two the factors 01 and 10 are identified whenever both occur.",
+      "quantifiers": "For all two occurring factors of the same length, the relation holds exactly when their underlying words agree or one reverses the other.",
+      "scope_and_credit": "Definition 1 is applied at each fixed n, which is the only comparison required by Definition 3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n = 0 the singleton empty factor yields one class. At n = 1 reversal is the identity and each distinct letter yields its own class.",
+      "clause": "reflection-cardinality",
+      "conclusion": "Each reflection class having at least one occurring orientation contributes exactly one element to the quotient.",
+      "definitions": "Definition 3 says rₓ maps every n ≥ 0 to “the number of distinct length-n factors of x, up to equivalence by ∼ᵣ.” Nat.card counts the Lean quotient.",
+      "dependencies": "Nat.card and Quotient act on the locally established reflectionSetoid and require no library claim about reflection complexities.",
+      "hypotheses": "The occurring-factor carrier is finite, and its quotient is a finite image of that carrier.",
+      "nonvacuity": "The image of the prefix is an explicit quotient inhabitant at every length.",
+      "quantifiers": "For every x and n, rₓ(n) counts classes whose representatives have length n and occur in x.",
+      "scope_and_credit": "Definition 3 and §2 determine the count. The use of the actual occurring-factor carrier preserves the author's unreflected singleton classes.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At zero both counts are one, giving ratio one. Each finite initial segment has no effect on convergence as n tends to infinity.",
+      "clause": "real-ratio",
+      "conclusion": "The resulting sequence uses exactly rₓ(n)/ρₓ(n), preserving fractional values in the source.",
+      "definitions": "The numerator is the reflection class count and the denominator the distinct factor count. Both are cast to ℝ before division.",
+      "dependencies": "The formula uses the two local cardinalities and ordinary real division from Mathlib.",
+      "hypotheses": "Every denominator is strictly positive by the prefix argument. Conjecture 29's displayed quotient is therefore available for all lengths.",
+      "nonvacuity": "The quotient can distinguish values such as 1/2 and 2/3 because division occurs in the real numbers.",
+      "quantifiers": "The function supplied to Tendsto assigns a real ratio to each natural length of the chosen word.",
+      "scope_and_credit": "ArXiv:2406.09302v4 Conjecture 29 explicitly puts the reflection complexity in the numerator.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Nonconvergent words impose no instance of the conclusion. Periodic and aperiodic words are both in scope when the ratio converges.",
+      "clause": "convergence-implies-two-values",
+      "conclusion": "The conclusion is exactly L = (1 : ℝ) / 2 ∨ L = 1. The arrow points from convergence to the allowed values.",
+      "definitions": "Tendsto from Filter.atTop on ℕ to 𝓝 L is real convergence along all natural lengths. Real limits are unique, so quantifying the candidate L gives the paper's if-the-limit-exists assertion.",
+      "dependencies": "The entire source assertion is the transparent proposition wishpool_target_prop with no added axioms. It uses the local counts and Mathlib topology.",
+      "hypotheses": "The antecedent is actual real convergence. It imposes neither unconditional limit existence nor a restriction to even or odd lengths.",
+      "nonvacuity": "Constant sequences meet the antecedent, and the sequence (011)^ω named in Remark 40 independently provides a convergent test of the unrestricted quantification.",
+      "quantifiers": "For all alphabets A with Fintype A, all words x and all real L, a convergence proof for x at L implies the displayed disjunction.",
+      "scope_and_credit": "Conjecture 29 in v4 §3 p. 15 gives the complete implication. The same assertion is Conjecture 27 in v1 §2. Corollary 26 covers the non-eventually periodic primitive morphic case.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "bffeafafcff444418b524ad0ddb3be066a840c5dc9be5e8d61c35555dcf4882e",
+  "repository": "lean4human/L4H-20261207-231816-C93B-ReflectionComplexityRatioLimit",
+  "reviewer_operation": "site-review-1mU62nf7d1YQLfuxmVez2chk950aFZWDA313Jd5wkes",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "ArXiv:2406.09302v4, §3, p. 15, states “Let \\mathbf{x} be a sequence. If the limit \\lim_{n\\to\\infty}\\frac{r_{\\mathbf{x}}(n)}{\\rho_{\\mathbf{x}}(n)} exists, then it is either equal to \\frac{1}{2} or to 1.” The prior sentence says “We conclude this section by leaving the following conjectures as open problems.” I compared the fixed arXiv PDF and HTML to the fixed README.md and Target.lean by bytes from GitHub. The seven anchored clauses recover the full quantifier domain, contiguous occurrence, factor count and its positivity, reflection relation and quotient count, real ratio, convergence premise and exact disjunctive conclusion. The v1 statement under Conjecture 27 has the same words and formula. V4 Conjectures 27 and 28 address eventual periodicity and bounded first differences respectively. V4 Corollary 26 proves the non-eventually periodic primitive morphic case. V4 Remark 40 names (011)^ω and discusses the two parity limits of rₓ. The calculation of the ratio 2/3 for that word requires counting the three length-n factors and two reflection classes. The remark does not present this calculation or state the disproof of Conjecture 29. The frozen English and Chinese text both state the same implication, and the target's open-question registration records the way the authors pose it in this version.",
+  "source_digest": "ca7fdde6d054862833725cf7ed46656c6c260e9f2667c1160485175064779100",
+  "target_id": "proposition"
+}
