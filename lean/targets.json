@@ -24,6 +24,30 @@
           "value": "该极限衡量反转在长因子中造成的等价类合并。猜想考察比值一旦收敛，反射复杂度是否必定渐近于因子复杂度的一半，或与因子复杂度渐近相等。"
         }
       },
+      "review": {
+        "boundary_cases": "The empty alphabet has no infinite sequence. Length zero gives the singleton empty word and one reflection class. Palindromes and occurring factors whose reversals are absent each give a singleton class. Periodic words are included.",
+        "correspondence": {
+          "conclusion": "For any such word and for any real L to which its reflection-to-factor complexity ratio converges, L equals one half or one.",
+          "correspondence": "The zero-based indices preserve the paper's sets of factors by translation. Finset and Quotient count distinct factors and reversal classes. Casting to ℝ before division and Tendsto on atTop express the same ratio and limit.",
+          "definitions": "Sections 1–2 give the finite alphabet, contiguous factors and empty word. Definition 1 gives reversal and reflective equivalence, and Definition 3 gives the cardinality up to that equivalence.",
+          "hypotheses": "The alphabet is finite and the word is a one-sided infinite sequence. The only further premise of the implication is that the ratio converges in ℝ as natural lengths tend to infinity.",
+          "reviewer": "site-review-1mU62nf7d1YQLfuxmVez2chk950aFZWDA313Jd5wkes",
+          "scope": "This is the full unrestricted proposition from Conjecture 29, including periodic words. Corollary 26 has the explicit non-eventually periodic primitive morphic restriction. The paper presents Conjecture 29 among open problems and names (011)^ω in Remark 40 when discussing eventual parity values.",
+          "source_statement": "ArXiv:2406.09302v4, §3, Conjecture 29, p. 15, https://arxiv.org/html/2406.09302v4#Thmtheorem29. Exact wording with source TeX for math: “Let \\mathbf{x} be a sequence. If the limit \\lim_{n\\to\\infty}\\frac{r_{\\mathbf{x}}(n)}{\\rho_{\\mathbf{x}}(n)} exists, then it is either equal to \\frac{1}{2} or to 1.”"
+        },
+        "dependencies": "The target imports Mathlib and defines the counts, setoid and real ratio locally. Membership, positivity and reverse involutivity are established in the frozen file. The statement assumes no solution and imports no external declaration about this conjecture.",
+        "domains": "All finite alphabets and all ℕ-indexed words on them, all nonnegative factor lengths and ordinary real limits. A finite alphabet can be transported by a bijection without changing either cardinality.",
+        "evidence": {
+          "audit_sha256": "5ba417b9b2932c592f230e11b19a2610afa137394db45f8752be945f5d5f69e9",
+          "owner_pull_request": 1,
+          "proposal_sha256": "bffeafafcff444418b524ad0ddb3be066a840c5dc9be5e8d61c35555dcf4882e"
+        },
+        "nonvacuity": "A length-n prefix makes the denominator positive for every n. Constant words on a one-letter alphabet have a ratio identically one.",
+        "preparer": "site-publication-87ab529b0924b288e4d52763b7b5a6760c5d5088",
+        "reviewer": "site-review-1mU62nf7d1YQLfuxmVez2chk950aFZWDA313Jd5wkes",
+        "source_sha256": "ca7fdde6d054862833725cf7ed46656c6c260e9f2667c1160485175064779100",
+        "target_digest": "db9e31283cebe6d831d8d01523d8292a405ed054346e3dd9a7203ab8a6fd9b65"
+      },
       "source": {
         "authors": [
           "Jean-Paul Allouche",
@@ -38,7 +62,7 @@
         "revision": "87ab529b0924b288e4d52763b7b5a6760c5d5088",
         "sha256": "ca7fdde6d054862833725cf7ed46656c6c260e9f2667c1160485175064779100"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "db9e31283cebe6d831d8d01523d8292a405ed054346e3dd9a7203ab8a6fd9b65"
     }
   }
