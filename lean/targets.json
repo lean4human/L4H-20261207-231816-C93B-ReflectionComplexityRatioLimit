@@ -9,5 +9,37 @@
   "harness_revision": "e23bd358a985e46c85333ec5d51cdba90b7c58e2",
   "repository": "lean4human/L4H-20261207-231816-C93B-ReflectionComplexityRatioLimit",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $A$ be a finite alphabet and let $x=(x_i)_{i\\ge 0}$ be a one-sided infinite sequence over $A$. For each $n\\ge 0$, let $\\rho_x(n)$ be the number of distinct contiguous length-$n$ factors of $x$, and let $r_x(n)$ be the number of equivalence classes of these factors under reflection. Two factors $u,v$ are equivalent when $v=u$ or $v=u^R$, where $u^R$ is the word read in reverse order. For $n=0$ the sole factor is the empty word. The length-$n$ prefix exists for every $n$, so $\\rho_x(n)>0$.\n\nThe conjecture asserts that if the real limit\n$$L=\\lim_{n\\to\\infty}\\frac{r_x(n)}{\\rho_x(n)}$$\nexists as $n$ tends to infinity through the nonnegative integers, then $L=\\tfrac12$ or $L=1$.",
+          "title": "Allouche, Campbell, Li, Shallit and Stipulanti’s Conjecture 29 on the limiting ratio of reflection to factor complexity",
+          "value": "The limit measures how reversal identifies factors at large lengths. The conjecture asks whether a convergent ratio forces either asymptotic halving of the factor count or asymptotic equality of the two complexities."
+        },
+        "zh": {
+          "statement": "设 $A$ 是有限字母表，$x=(x_i)_{i\\ge 0}$ 是 $A$ 上的单侧无限序列。对每个 $n\\ge 0$，记 $\\rho_x(n)$ 为 $x$ 中不同的长为 $n$ 的连续因子数，记 $r_x(n)$ 为这些因子按反射等价关系得到的等价类数。两个因子 $u,v$ 等价，当且仅当 $v=u$ 或 $v=u^R$，其中 $u^R$ 由 $u$ 的字母倒序排列得到。$n=0$ 时唯一的因子是空词。对每个 $n$，长为 $n$ 的前缀都存在，故 $\\rho_x(n)>0$。\n\n该猜想断言，若 $n$ 沿非负整数趋于无穷时，实数极限\n$$L=\\lim_{n\\to\\infty}\\frac{r_x(n)}{\\rho_x(n)}$$\n存在，则 $L=\\tfrac12$ 或 $L=1$。",
+          "title": "Allouche、Campbell、Li、Shallit 和 Stipulanti 关于反射复杂度与因子复杂度之比极限的猜想 29",
+          "value": "该极限衡量反转在长因子中造成的等价类合并。猜想考察比值一旦收敛，反射复杂度是否必定渐近于因子复杂度的一半，或与因子复杂度渐近相等。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Jean-Paul Allouche",
+          "John M. Campbell",
+          "Shuo Li",
+          "Jeffrey Shallit",
+          "Manon Stipulanti"
+        ],
+        "locator": "§3, Conjecture 29 (p. 15). Definitions 1 and 3 and §2 give the conventions.",
+        "path": "README.md",
+        "prior_credit": "The five authors posed the assertion in the June 2024 preprint and retained it as Conjecture 29 in v4. Corollary 26 proves it for non-eventually periodic primitive morphic sequences. Remark 40 supplies the periodic example (011)^ω in its discussion of eventual reflection complexities.",
+        "revision": "87ab529b0924b288e4d52763b7b5a6760c5d5088",
+        "sha256": "ca7fdde6d054862833725cf7ed46656c6c260e9f2667c1160485175064779100"
+      },
+      "state": "preparing",
+      "target_digest": "db9e31283cebe6d831d8d01523d8292a405ed054346e3dd9a7203ab8a6fd9b65"
+    }
+  }
 }
