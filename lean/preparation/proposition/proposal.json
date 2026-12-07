@@ -1,0 +1,115 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $A$ be a finite alphabet and let $x=(x_i)_{i\\ge 0}$ be a one-sided infinite sequence over $A$.",
+      "id": "finite-alphabet-infinite-sequence",
+      "lean_fragment": "  ∀ (A : Type) [Fintype A] (x : ℕ → A) (L : ℝ),",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "the number of distinct contiguous length-$n$ factors of $x$",
+      "id": "occurring-contiguous-factors",
+      "lean_fragment": "def ReflectionComplexity.factor {A : Type*} (x : ℕ → A) (n i : ℕ) : Fin n → A :=\n  fun k => x (i + k)\n\n/-- The distinct length-`n` factors occurring in the sequence. -/\nnoncomputable def ReflectionComplexity.factors {A : Type*} [Fintype A] (x : ℕ → A) (n : ℕ) :\n    Finset (Fin n → A) := by\n  classical\n  exact Finset.univ.filter fun w => ∃ i, w = ReflectionComplexity.factor x n i\n\ntheorem ReflectionComplexity.mem_factors {A : Type*} [Fintype A] {x : ℕ → A} {n : ℕ}\n    {w : Fin n → A} : w ∈ ReflectionComplexity.factors x n ↔ ∃ i, w = ReflectionComplexity.factor x n i := by\n  classical\n  simp [ReflectionComplexity.factors]",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The length-$n$ prefix exists for every $n$, so $\\rho_x(n)>0$.",
+      "id": "factor-cardinality-and-positivity",
+      "lean_fragment": "noncomputable def ReflectionComplexity.factorComplexity {A : Type*} [Fintype A] (x : ℕ → A) (n : ℕ) : ℕ :=\n  (ReflectionComplexity.factors x n).card\n\n/-- Every length has a factor, including the empty factor at length zero. -/\ntheorem ReflectionComplexity.factorComplexity_pos {A : Type*} [Fintype A] (x : ℕ → A) (n : ℕ) :\n    0 < ReflectionComplexity.factorComplexity x n := by\n  exact Finset.card_pos.mpr ⟨ReflectionComplexity.factor x n 0, ReflectionComplexity.mem_factors.mpr ⟨0, rfl⟩⟩\n\ntheorem ReflectionComplexity.ratio_denominator_pos {A : Type*} [Fintype A] (x : ℕ → A) (n : ℕ) :\n    0 < (ReflectionComplexity.factorComplexity x n : ℝ) := by\n  exact_mod_cast ReflectionComplexity.factorComplexity_pos x n",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Two factors $u,v$ are equivalent when $v=u$ or $v=u^R$, where $u^R$ is the word read in reverse order.",
+      "id": "reversal-equivalence",
+      "lean_fragment": "def ReflectionComplexity.reverseWord {A : Type*} {n : ℕ} (w : Fin n → A) : Fin n → A :=\n  w ∘ Fin.rev\n\ndef ReflectionComplexity.reflectivelyEquivalent {A : Type*} {n : ℕ} (u v : Fin n → A) : Prop :=\n  v = u ∨ v = ReflectionComplexity.reverseWord u\n\n/-- Restrict equality up to reversal to the factors that actually occur. -/\ndef ReflectionComplexity.reflectionSetoid {A : Type*} [Fintype A] (x : ℕ → A) (n : ℕ) :\n    Setoid ↥(ReflectionComplexity.factors x n) where\n  r u v := ReflectionComplexity.reflectivelyEquivalent u.val v.val\n  iseqv := by\n    have reverseReverse (w : Fin n → A) : ReflectionComplexity.reverseWord (ReflectionComplexity.reverseWord w) = w := by\n      funext k\n      simp [ReflectionComplexity.reverseWord]\n    change Equivalence (fun u v : ↥(ReflectionComplexity.factors x n) => v.val = u.val ∨ v.val = ReflectionComplexity.reverseWord u.val)\n    refine ⟨fun _ => Or.inl rfl, ?_, ?_⟩\n    · intro u v h\n      rcases h with h | h\n      · exact Or.inl h.symm\n      · exact Or.inr (by rw [h, reverseReverse])\n    · intro u v w huv hvw\n      rcases huv with huv | huv <;> rcases hvw with hvw | hvw\n      · exact Or.inl (hvw.trans huv)\n      · exact Or.inr (by rw [hvw, huv])\n      · exact Or.inr (hvw.trans huv)\n      · exact Or.inl (by rw [hvw, huv, reverseReverse])",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "the number of equivalence classes of these factors under reflection",
+      "id": "reflection-cardinality",
+      "lean_fragment": "noncomputable def ReflectionComplexity.reflectionComplexity {A : Type*} [Fintype A] (x : ℕ → A) (n : ℕ) : ℕ :=\n  Nat.card (Quotient (ReflectionComplexity.reflectionSetoid x n))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$L=\\lim_{n\\to\\infty}\\frac{r_x(n)}{\\rho_x(n)}$$",
+      "id": "real-ratio",
+      "lean_fragment": "noncomputable def ReflectionComplexity.ratio {A : Type*} [Fintype A] (x : ℕ → A) (n : ℕ) : ℝ :=\n  (ReflectionComplexity.reflectionComplexity x n : ℝ) / (ReflectionComplexity.factorComplexity x n : ℝ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "exists as $n$ tends to infinity through the nonnegative integers, then $L=\\tfrac12$ or $L=1$.",
+      "id": "convergence-implies-two-values",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (A : Type) [Fintype A] (x : ℕ → A) (L : ℝ),\n    Filter.Tendsto (ReflectionComplexity.ratio x) Filter.atTop (𝓝 L) →\n      L = (1 : ℝ) / 2 ∨ L = 1",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-87ab529b0924b288e4d52763b7b5a6760c5d5088",
+  "reading": {
+    "en": {
+      "contribution": "The target formalizes the full limiting-ratio assertion for infinite words on finite alphabets, including the periodic case.",
+      "credit": "Jean-Paul Allouche, John M. Campbell, Shuo Li, Jeffrey Shallit and Manon Stipulanti posed the assertion in June 2024 as arXiv:2406.09302v1, Conjecture 27. It appears in v4 as Conjecture 29. The same authors establish the special case in Corollary 26 and name the periodic word (011)^ω in Remark 40.",
+      "motivation": "The asymptotic ratio records what proportion of distinct factors remains after identifying a word with its reversal.",
+      "statement": "Let $A$ be a finite alphabet and let $x=(x_i)_{i\\ge 0}$ be a one-sided infinite sequence over $A$. For each $n\\ge 0$, let $\\rho_x(n)$ be the number of distinct contiguous length-$n$ factors of $x$, and let $r_x(n)$ be the number of equivalence classes of these factors under reflection. Two factors $u,v$ are equivalent when $v=u$ or $v=u^R$, where $u^R$ is the word read in reverse order. For $n=0$ the sole factor is the empty word. The length-$n$ prefix exists for every $n$, so $\\rho_x(n)>0$.\n\nThe conjecture asserts that if the real limit\n$$L=\\lim_{n\\to\\infty}\\frac{r_x(n)}{\\rho_x(n)}$$\nexists as $n$ tends to infinity through the nonnegative integers, then $L=\\tfrac12$ or $L=1$.",
+      "title": "Allouche, Campbell, Li, Shallit and Stipulanti’s Conjecture 29 on the limiting ratio of reflection to factor complexity"
+    },
+    "zh": {
+      "contribution": "Lean 目标形式化有限字母表上无限词的完整极限断言，其量词也覆盖周期词。",
+      "credit": "Jean-Paul Allouche、John M. Campbell、Shuo Li、Jeffrey Shallit 和 Manon Stipulanti 于 2024 年 6 月在 arXiv:2406.09302v1 猜想 27 提出该断言。v4 将其列为猜想 29。推论 26 证明一个特例，注 40 列出周期词 (011)^ω。",
+      "motivation": "反射复杂度与因子复杂度的渐近比值刻画按反转识别后留下的不同因子比例。",
+      "statement": "设 $A$ 是有限字母表，$x=(x_i)_{i\\ge 0}$ 是 $A$ 上的单侧无限序列。对每个 $n\\ge 0$，记 $\\rho_x(n)$ 为 $x$ 中不同的长为 $n$ 的连续因子数，记 $r_x(n)$ 为这些因子按反射等价关系得到的等价类数。两个因子 $u,v$ 等价，当且仅当 $v=u$ 或 $v=u^R$，其中 $u^R$ 由 $u$ 的字母倒序排列得到。$n=0$ 时唯一的因子是空词。对每个 $n$，长为 $n$ 的前缀都存在，故 $\\rho_x(n)>0$。\n\n该猜想断言，若 $n$ 沿非负整数趋于无穷时，实数极限\n$$L=\\lim_{n\\to\\infty}\\frac{r_x(n)}{\\rho_x(n)}$$\n存在，则 $L=\\tfrac12$ 或 $L=1$。",
+      "title": "Allouche、Campbell、Li、Shallit 和 Stipulanti 关于反射复杂度与因子复杂度之比极限的猜想 29"
+    }
+  },
+  "repository": "lean4human/L4H-20261207-231816-C93B-ReflectionComplexityRatioLimit",
+  "review_scope": {
+    "boundary_cases": "The empty alphabet has no infinite sequence. Length zero gives the singleton empty word and one reflection class. Palindromes and occurring factors whose reversals are absent each give a singleton class. Periodic words are included.",
+    "correspondence": {
+      "conclusion": "For any such word and for any real L to which its reflection-to-factor complexity ratio converges, L equals one half or one.",
+      "correspondence": "The zero-based indices preserve the paper's sets of factors by translation. Finset and Quotient count distinct factors and reversal classes. Casting to ℝ before division and Tendsto on atTop express the same ratio and limit.",
+      "definitions": "Sections 1–2 give the finite alphabet, contiguous factors and empty word. Definition 1 gives reversal and reflective equivalence, and Definition 3 gives the cardinality up to that equivalence.",
+      "hypotheses": "The alphabet is finite and the word is a one-sided infinite sequence. The only further premise of the implication is that the ratio converges in ℝ as natural lengths tend to infinity.",
+      "reviewer": "site-review-1mU62nf7d1YQLfuxmVez2chk950aFZWDA313Jd5wkes",
+      "scope": "This is the full unrestricted proposition from Conjecture 29, including periodic words. Corollary 26 has the explicit non-eventually periodic primitive morphic restriction. The paper presents Conjecture 29 among open problems and names (011)^ω in Remark 40 when discussing eventual parity values.",
+      "source_statement": "ArXiv:2406.09302v4, §3, Conjecture 29, p. 15, https://arxiv.org/html/2406.09302v4#Thmtheorem29. Exact wording with source TeX for math: “Let \\mathbf{x} be a sequence. If the limit \\lim_{n\\to\\infty}\\frac{r_{\\mathbf{x}}(n)}{\\rho_{\\mathbf{x}}(n)} exists, then it is either equal to \\frac{1}{2} or to 1.”"
+    },
+    "dependencies": "The target imports Mathlib and defines the counts, setoid and real ratio locally. Membership, positivity and reverse involutivity are established in the frozen file. The statement assumes no solution and imports no external declaration about this conjecture.",
+    "domains": "All finite alphabets and all ℕ-indexed words on them, all nonnegative factor lengths and ordinary real limits. A finite alphabet can be transported by a bijection without changing either cardinality.",
+    "nonvacuity": "A length-n prefix makes the denominator positive for every n. Constant words on a one-letter alphabet have a ratio identically one.",
+    "preparer": "site-publication-87ab529b0924b288e4d52763b7b5a6760c5d5088",
+    "reviewer": "site-review-1mU62nf7d1YQLfuxmVez2chk950aFZWDA313Jd5wkes",
+    "source_sha256": "ca7fdde6d054862833725cf7ed46656c6c260e9f2667c1160485175064779100",
+    "target_digest": "db9e31283cebe6d831d8d01523d8292a405ed054346e3dd9a7203ab8a6fd9b65"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Jean-Paul Allouche",
+      "John M. Campbell",
+      "Shuo Li",
+      "Jeffrey Shallit",
+      "Manon Stipulanti"
+    ],
+    "locator": "§3, Conjecture 29 (p. 15). Definitions 1 and 3 and §2 give the conventions.",
+    "path": "README.md",
+    "prior_credit": "The five authors posed the assertion in the June 2024 preprint and retained it as Conjecture 29 in v4. Corollary 26 proves it for non-eventually periodic primitive morphic sequences. Remark 40 supplies the periodic example (011)^ω in its discussion of eventual reflection complexities.",
+    "revision": "87ab529b0924b288e4d52763b7b5a6760c5d5088",
+    "sha256": "ca7fdde6d054862833725cf7ed46656c6c260e9f2667c1160485175064779100"
+  },
+  "source_digest": "ca7fdde6d054862833725cf7ed46656c6c260e9f2667c1160485175064779100",
+  "sources": {
+    "README.md": {
+      "sha256": "ca7fdde6d054862833725cf7ed46656c6c260e9f2667c1160485175064779100"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped Topology\n\n/-- The length-`n` contiguous factor beginning at index `i`. -/\ndef ReflectionComplexity.factor {A : Type*} (x : ℕ → A) (n i : ℕ) : Fin n → A :=\n  fun k => x (i + k)\n\n/-- The distinct length-`n` factors occurring in the sequence. -/\nnoncomputable def ReflectionComplexity.factors {A : Type*} [Fintype A] (x : ℕ → A) (n : ℕ) :\n    Finset (Fin n → A) := by\n  classical\n  exact Finset.univ.filter fun w => ∃ i, w = ReflectionComplexity.factor x n i\n\ntheorem ReflectionComplexity.mem_factors {A : Type*} [Fintype A] {x : ℕ → A} {n : ℕ}\n    {w : Fin n → A} : w ∈ ReflectionComplexity.factors x n ↔ ∃ i, w = ReflectionComplexity.factor x n i := by\n  classical\n  simp [ReflectionComplexity.factors]\n\ndef ReflectionComplexity.reverseWord {A : Type*} {n : ℕ} (w : Fin n → A) : Fin n → A :=\n  w ∘ Fin.rev\n\ndef ReflectionComplexity.reflectivelyEquivalent {A : Type*} {n : ℕ} (u v : Fin n → A) : Prop :=\n  v = u ∨ v = ReflectionComplexity.reverseWord u\n\n/-- Restrict equality up to reversal to the factors that actually occur. -/\ndef ReflectionComplexity.reflectionSetoid {A : Type*} [Fintype A] (x : ℕ → A) (n : ℕ) :\n    Setoid ↥(ReflectionComplexity.factors x n) where\n  r u v := ReflectionComplexity.reflectivelyEquivalent u.val v.val\n  iseqv := by\n    have reverseReverse (w : Fin n → A) : ReflectionComplexity.reverseWord (ReflectionComplexity.reverseWord w) = w := by\n      funext k\n      simp [ReflectionComplexity.reverseWord]\n    change Equivalence (fun u v : ↥(ReflectionComplexity.factors x n) => v.val = u.val ∨ v.val = ReflectionComplexity.reverseWord u.val)\n    refine ⟨fun _ => Or.inl rfl, ?_, ?_⟩\n    · intro u v h\n      rcases h with h | h\n      · exact Or.inl h.symm\n      · exact Or.inr (by rw [h, reverseReverse])\n    · intro u v w huv hvw\n      rcases huv with huv | huv <;> rcases hvw with hvw | hvw\n      · exact Or.inl (hvw.trans huv)\n      · exact Or.inr (by rw [hvw, huv])\n      · exact Or.inr (hvw.trans huv)\n      · exact Or.inl (by rw [hvw, huv, reverseReverse])\n\nnoncomputable def ReflectionComplexity.factorComplexity {A : Type*} [Fintype A] (x : ℕ → A) (n : ℕ) : ℕ :=\n  (ReflectionComplexity.factors x n).card\n\n/-- Every length has a factor, including the empty factor at length zero. -/\ntheorem ReflectionComplexity.factorComplexity_pos {A : Type*} [Fintype A] (x : ℕ → A) (n : ℕ) :\n    0 < ReflectionComplexity.factorComplexity x n := by\n  exact Finset.card_pos.mpr ⟨ReflectionComplexity.factor x n 0, ReflectionComplexity.mem_factors.mpr ⟨0, rfl⟩⟩\n\ntheorem ReflectionComplexity.ratio_denominator_pos {A : Type*} [Fintype A] (x : ℕ → A) (n : ℕ) :\n    0 < (ReflectionComplexity.factorComplexity x n : ℝ) := by\n  exact_mod_cast ReflectionComplexity.factorComplexity_pos x n\n\nnoncomputable def ReflectionComplexity.reflectionComplexity {A : Type*} [Fintype A] (x : ℕ → A) (n : ℕ) : ℕ :=\n  Nat.card (Quotient (ReflectionComplexity.reflectionSetoid x n))\n\nnoncomputable def ReflectionComplexity.ratio {A : Type*} [Fintype A] (x : ℕ → A) (n : ℕ) : ℝ :=\n  (ReflectionComplexity.reflectionComplexity x n : ℝ) / (ReflectionComplexity.factorComplexity x n : ℝ)\n\n/-- Allouche, Campbell, Li, Shallit and Stipulanti, Conjecture 29 (arXiv v4). -/\ndef wishpool_target_prop : Prop :=\n  ∀ (A : Type) [Fintype A] (x : ℕ → A) (L : ℝ),\n    Filter.Tendsto (ReflectionComplexity.ratio x) Filter.atTop (𝓝 L) →\n      L = (1 : ℝ) / 2 ∨ L = 1\n",
+    "state": "preparing",
+    "target_digest": "db9e31283cebe6d831d8d01523d8292a405ed054346e3dd9a7203ab8a6fd9b65"
+  },
+  "target_id": "proposition"
+}
